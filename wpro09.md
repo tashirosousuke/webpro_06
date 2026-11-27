@@ -1,5 +1,7 @@
 # 一覧表示をベースとしたWebアプリケーションの仕様書
 
+本ファイルは開発メモ。第10回で最終仕様書の形式がTeXに変更されたため、最終提出版はTeXで作成する。利用者向けは代表的な1システム、管理者向けは共通で1つ、開発者向けは各システムにつき1つの計3つとする。
+
 ## 1. 利用者向け
 
 | システム | 対象 | 一覧で確認できる項目 | 詳細で確認できる項目 |
@@ -12,7 +14,9 @@
 
 ## 2. 管理者向け
 
-サイゼリヤのメニュー管理は `webpro_06` で `node app5.js` を実行して起動する。商品一覧の「商品を登録」から、手元のメニューを参照して商品番号・商品名・カテゴリ・税込価格を入力する。「登録」を押すと商品一覧に戻る。変更・削除の操作手順は実装後に追記する。
+サイゼリヤのメニュー管理は `webpro_06` で `npm install` を実行して依存パッケージを準備し、`npm start` で起動する。商品一覧の「商品を登録」から、手元のメニューを参照して商品番号・商品名・カテゴリ・税込価格を入力する。「登録」を押すと商品一覧に戻る。
+
+商品名を選ぶと詳細画面を表示する。「編集」から商品名・カテゴリ・税込価格を変更して保存すると一覧に戻る。「削除」から確認画面を開き、「削除する」を押すと商品を削除して一覧に戻る。商品番号は登録後の識別子として固定する。
 
 データはサーバーの変数に保持する。サーバーを再起動すると登録・変更・削除の結果は失われる。
 
@@ -27,15 +31,25 @@ stateDiagram-v2
     state "/menu" as Menu
     state "/menu/:number" as Detail
     state "/menu/add" as Add
+    state "/menu/edit/:number" as Edit
+    state "/menu/delete/:number" as Delete
     [*] --> Menu
     Menu --> Detail: 商品名を選択
     Detail --> Menu: 一覧に戻る
     Menu --> Add: 商品を登録
     Add --> Menu: 登録に成功
     Add --> Add: 入力エラーを表示
+    Detail --> Edit: 編集
+    Edit --> Menu: 更新して一覧へ
+    Edit --> Edit: 入力エラーを表示
+    Detail --> Delete: 削除確認
+    Delete --> Menu: 削除して一覧へ
+    Delete --> Detail: キャンセル
 ```
 
-システム1の変更・削除と、システム2・3の画面遷移は設計後に追記する。
+`GET /menu/create` は登録画面 `/menu/add` に転送する。フォーム送信は登録が `POST /menu`、更新が `POST /menu/update/:number`、削除が `POST /menu/delete/:number`。授業例に合わせ、一覧・詳細・登録・編集・削除の操作順序とリソース名をそろえる。商品番号を詳細の識別子として使う。
+
+システム2・3の題材・画面遷移は決定後に追記する。
 
 ### データスキーマ
 
@@ -50,9 +64,7 @@ stateDiagram-v2
 
 ### REST API
 
-現在のサイゼリヤのメニュー管理は、`GET /menu` と `GET /menu/:number` がHTMLを返し、`POST /menu/add` がフォームを受け取る。
-
-サイゼリヤのメニュー管理のREST API設計案を示す。
+ブラウザ用のHTML画面とREST APIは、同じ `menuItems` 配列を利用する。APIの実装を以下に示す。
 
 | 操作 | メソッド | URL | リクエスト本文 | 成功時のレスポンス |
 | --- | --- | --- | --- | --- |
@@ -66,6 +78,6 @@ stateDiagram-v2
 
 ### ソースコード
 
-GitHub URL　〈反映後に記入〉
+GitHub URL　[https://github.com/tashirosousuke/webpro_06](https://github.com/tashirosousuke/webpro_06)
 
 授業外の技術を使った場合は、技術の概要と採用理由を記入する。

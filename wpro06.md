@@ -66,3 +66,25 @@ stateDiagram-v2
 
 `station2` は `id`、`code`、`name`、`change`、`passengers`、`distance` を持つ。詳細URLの `:number` は0から始まる配列の添字で、フォームで登録する `id` は駅データの項目である。登録データはサーバーの変数に保持され、再起動すると初期状態に戻る。
 
+### 第10回 京葉線の登録・編集・削除
+
+```mermaid
+stateDiagram-v2
+    state "/keiyo2" as List
+    state "/keiyo2/:number" as Detail
+    state "/keiyo2/create" as Create
+    state "/keiyo2/edit/:number" as Edit
+    state "/keiyo2/delete/:number" as Delete
+    [*] --> List
+    List --> Create: 新規登録
+    Create --> List: POST /keiyo2
+    List --> Detail: 駅名を選択
+    Detail --> Edit: 編集
+    Edit --> List: POST /keiyo2/update/:number
+    Detail --> Delete: 削除確認
+    Delete --> List: POST /keiyo2/delete/:number
+    Delete --> Detail: キャンセル
+```
+
+削除リンクで確認画面を開き、「削除する」を押すとPOSTで削除する。駅のIDは登録時に既存IDの最大値に1を加えて採番する。駅を削除してもIDが重複しない。
+
