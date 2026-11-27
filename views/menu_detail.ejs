@@ -17,6 +17,8 @@
         <dt>税込価格（円）</dt>
         <dd><%= item.price %></dd>
     </dl>
+    <p><a href="/menu/edit/<%= item.number %>">編集</a></p>
+    <p><a href="/menu/delete/<%= item.number %>">削除</a></p>
     <p><a href="/menu">商品一覧に戻る</a></p>
 </body>
 </html>

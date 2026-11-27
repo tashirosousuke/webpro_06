@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>商品の削除確認</title>
+</head>
+<body>
+    <h1>商品の削除確認</h1>
+    <p>商品番号 <%= item.number %> の「<%= item.name %>」を削除しますか？</p>
+    <form action="/menu/delete/<%= item.number %>" method="post">
+        <button type="submit">削除する</button>
+    </form>
+    <p><a href="/menu/<%= item.number %>">詳細に戻る</a></p>
+</body>
+</html>

@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>商品を登録</title>
+    <title><%= editing ? '商品を編集' : '商品を登録' %></title>
 </head>
 <body>
-    <h1>商品を登録</h1>
+    <h1><%= editing ? '商品を編集' : '商品を登録' %></h1>
     <% if (error) { %>
         <p role="alert"><%= error %></p>
     <% } %>
-    <form action="/menu/add" method="post">
+    <form action="<%= editing ? '/menu/update/' + item.number : '/menu' %>" method="post">
         <p>
             <label for="number">商品番号（半角数字）</label>
-            <input type="text" name="number" id="number" inputmode="numeric" pattern="[0-9]+" value="<%= item.number ?? '' %>" required>
+            <input type="text" name="number" id="number" inputmode="numeric" pattern="[0-9]+" value="<%= item.number ?? '' %>" <%= editing ? 'readonly' : '' %> required>
         </p>
         <p>
             <label for="name">商品名</label>
@@ -27,7 +27,7 @@
             <label for="price">税込価格（円）</label>
             <input type="number" name="price" id="price" min="0" step="1" value="<%= item.price ?? '' %>" required>
         </p>
-        <button type="submit">登録</button>
+        <button type="submit"><%= editing ? '保存' : '登録' %></button>
     </form>
     <p><a href="/menu">商品一覧に戻る</a></p>
 </body>

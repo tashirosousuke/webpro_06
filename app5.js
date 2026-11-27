@@ -59,76 +59,177 @@ app.get("/keiyo2", (req, res) => {
   res.render('keiyo2', { data: station2 });
 });
 
+function stationInput(body = {}) {
+  const { code, name, change = '', passengers, distance } = body;
+  const passengerCount = Number(passengers);
+  const distanceKm = Number(distance);
+  if (typeof code !== 'string' || !code.trim() ||
+      typeof name !== 'string' || !name.trim() || typeof change !== 'string' ||
+      typeof passengers !== 'string' || !passengers.trim() ||
+      !Number.isSafeInteger(passengerCount) || passengerCount < 0 ||
+      typeof distance !== 'string' || !distance.trim() ||
+      !Number.isFinite(distanceKm) || distanceKm < 0) {
+    return null;
+  }
+  return { code: code.trim(), name: name.trim(), change: change.trim(),
+    passengers: passengerCount, distance: distanceKm };
+}
+
+function stationIndex(value) {
+  const index = Number(value);
+  return /^\d+$/.test(value) && Number.isSafeInteger(index) &&
+    index < station2.length ? index : -1;
+}
+
+app.get("/keiyo2/create", (req, res) => {
+  res.render('keiyo2_form', { data: {}, index: null, error: '' });
+});
+
+app.post("/keiyo2", (req, res) => {
+  const data = stationInput(req.body);
+  if (!data) {
+    return res.status(400).render('keiyo2_form', {
+      data: req.body || {}, index: null, error: '駅の入力内容を確認してください。'
+    });
+  }
+  const id = Math.max(0, ...station2.map(row => row.id)) + 1;
+  station2.push({ id, ...data });
+  res.redirect(303, '/keiyo2');
+});
+
+app.get("/keiyo2/edit/:number", (req, res) => {
+  const index = stationIndex(req.params.number);
+  if (index < 0) return res.status(404).send('駅が見つかりません。');
+  res.render('keiyo2_form', { data: station2[index], index, error: '' });
+});
+
+app.post("/keiyo2/update/:number", (req, res) => {
+  const index = stationIndex(req.params.number);
+  if (index < 0) return res.status(404).send('駅が見つかりません。');
+  const data = stationInput(req.body);
+  if (!data) {
+    return res.status(400).render('keiyo2_form', {
+      data: req.body || {}, index, error: '駅の入力内容を確認してください。'
+    });
+  }
+  station2[index] = { id: station2[index].id, ...data };
+  res.redirect(303, '/keiyo2');
+});
+
+app.get("/keiyo2/delete/:number", (req, res) => {
+  const index = stationIndex(req.params.number);
+  if (index < 0) return res.status(404).send('駅が見つかりません。');
+  res.render('keiyo2_delete', { data: station2[index], index });
+});
+
+app.post("/keiyo2/delete/:number", (req, res) => {
+  const index = stationIndex(req.params.number);
+  if (index < 0) return res.status(404).send('駅が見つかりません。');
+  station2.splice(index, 1);
+  res.redirect(303, '/keiyo2');
+});
+
 app.get("/keiyo2/:number", (req, res) => {
   const number = Number(req.params.number);
   if (!/^\d+$/.test(req.params.number) || !Number.isSafeInteger(number) || number >= station2.length) {
     return res.status(404).send('駅が見つかりません。');
   }
-  res.render('keiyo2_detail', { data: station2[number] });
+  res.render('keiyo2_detail', { data: station2[number], index: number });
 });
 
 app.get("/keiyo2_add", (req, res) => {
   const id = Number(req.query.id);
-  const { code, name, change = '', passengers, distance } = req.query;
-  const passengerCount = Number(passengers);
-  const distanceKm = Number(distance);
-  if (!Number.isSafeInteger(id) || id < 1 ||
-      typeof code !== 'string' || !code.trim() ||
-      typeof name !== 'string' || !name.trim() ||
-      typeof change !== 'string' ||
-      typeof passengers !== 'string' || !passengers.trim() ||
-      !Number.isSafeInteger(passengerCount) || passengerCount < 0 ||
-      typeof distance !== 'string' || !distance.trim() ||
-      !Number.isFinite(distanceKm) || distanceKm < 0) {
+  const data = stationInput(req.query);
+  if (!Number.isSafeInteger(id) || id < 1 || !data) {
     return res.status(400).send('駅の入力内容を確認してください。');
   }
   if (station2.some(row => row.id === id)) {
     return res.status(409).send('このIDはすでに使われています。');
   }
 
-  station2.push({
-    id,
-    code: code.trim(),
-    name: name.trim(),
-    change: change.trim(),
-    passengers: passengerCount,
-    distance: distanceKm
-  });
+  station2.push({ id, ...data });
   res.redirect('/keiyo2');
 });
 
 // 第8・9回：サイゼリヤのメニュー管理
 const menuItems = [];
 
+function menuInput(body = {}) {
+  const item = {
+    number: typeof body.number === 'string' ? body.number.trim() : '',
+    name: typeof body.name === 'string' ? body.name.trim() : '',
+    category: typeof body.category === 'string' ? body.category.trim() : '',
+    price: typeof body.price === 'string' ? body.price.trim() : body.price
+  };
+  const price = Number(item.price);
+  if (!/^\d+$/.test(item.number) || !item.name || !item.category ||
+      !['number', 'string'].includes(typeof item.price) || item.price === '' ||
+      !Number.isSafeInteger(price) || price < 0) return null;
+  return { ...item, price };
+}
+
+app.get("/", (req, res) => res.redirect('/menu'));
+
 app.get("/menu", (req, res) => {
   res.render('menu', { items: menuItems });
 });
 
 app.get("/menu/add", (req, res) => {
-  res.render('menu_add', { item: {}, error: '' });
+  res.render('menu_add', { item: {}, error: '', editing: false });
 });
 
-app.post("/menu/add", (req, res) => {
-  const item = {
-    number: typeof req.body.number === 'string' ? req.body.number.trim() : '',
-    name: typeof req.body.name === 'string' ? req.body.name.trim() : '',
-    category: typeof req.body.category === 'string' ? req.body.category.trim() : '',
-    price: typeof req.body.price === 'string' ? req.body.price.trim() : ''
-  };
-  const price = Number(item.price);
-  if (!/^\d+$/.test(item.number) || !item.name || !item.category ||
-      !/^\d+$/.test(item.price) || !Number.isSafeInteger(price)) {
+app.get("/menu/create", (req, res) => {
+  res.redirect('/menu/add');
+});
+
+app.post(["/menu", "/menu/add"], (req, res) => {
+  const item = menuInput(req.body);
+  if (!item) {
     return res.status(400).render('menu_add', {
-      item, error: '商品番号・商品名・カテゴリを入力し、税込価格には0以上の整数を入力してください。'
+      item: req.body || {}, editing: false,
+      error: '商品番号・商品名・カテゴリを入力し、税込価格には0以上の整数を入力してください。'
     });
   }
   if (menuItems.some(entry => entry.number === item.number)) {
     return res.status(409).render('menu_add', {
-      item, error: 'この商品番号はすでに登録されています。'
+      item, editing: false, error: 'この商品番号はすでに登録されています。'
     });
   }
 
-  menuItems.push({ ...item, price });
+  menuItems.push(item);
+  res.redirect(303, '/menu');
+});
+
+app.get("/menu/edit/:number", (req, res) => {
+  const item = menuItems.find(entry => entry.number === req.params.number);
+  if (!item) return res.status(404).send('商品が見つかりません。');
+  res.render('menu_add', { item, error: '', editing: true });
+});
+
+app.post("/menu/update/:number", (req, res) => {
+  const index = menuItems.findIndex(entry => entry.number === req.params.number);
+  if (index < 0) return res.status(404).send('商品が見つかりません。');
+  const item = menuInput({ ...req.body, number: req.params.number });
+  if (!item) {
+    return res.status(400).render('menu_add', {
+      item: { ...req.body, number: req.params.number }, editing: true,
+      error: '商品名・カテゴリを入力し、税込価格には0以上の整数を入力してください。'
+    });
+  }
+  menuItems[index] = item;
+  res.redirect(303, '/menu');
+});
+
+app.get("/menu/delete/:number", (req, res) => {
+  const item = menuItems.find(entry => entry.number === req.params.number);
+  if (!item) return res.status(404).send('商品が見つかりません。');
+  res.render('menu_delete', { item });
+});
+
+app.post("/menu/delete/:number", (req, res) => {
+  const index = menuItems.findIndex(entry => entry.number === req.params.number);
+  if (index < 0) return res.status(404).send('商品が見つかりません。');
+  menuItems.splice(index, 1);
   res.redirect(303, '/menu');
 });
 
@@ -138,6 +239,50 @@ app.get("/menu/:number", (req, res) => {
     return res.status(404).send('指定の商品番号は登録されていません。');
   }
   res.render('menu_detail', { item });
+});
+
+// レポートシステムのREST API
+app.use("/api", express.json());
+
+app.get("/api/menu", (req, res) => {
+  res.json(menuItems);
+});
+
+app.get("/api/menu/:number", (req, res) => {
+  const item = menuItems.find(entry => entry.number === req.params.number);
+  if (!item) return res.status(404).json({ error: '商品が見つかりません。' });
+  res.json(item);
+});
+
+app.post("/api/menu", (req, res) => {
+  const item = menuInput(req.body);
+  if (!item) return res.status(400).json({ error: '商品の入力内容を確認してください。' });
+  if (menuItems.some(entry => entry.number === item.number)) {
+    return res.status(409).json({ error: 'この商品番号はすでに登録されています。' });
+  }
+  menuItems.push(item);
+  res.location('/api/menu/' + item.number).status(201).json(item);
+});
+
+app.put("/api/menu/:number", (req, res) => {
+  const index = menuItems.findIndex(entry => entry.number === req.params.number);
+  if (index < 0) return res.status(404).json({ error: '商品が見つかりません。' });
+  const item = menuInput({ ...req.body, number: req.params.number });
+  if (!item) return res.status(400).json({ error: '商品の入力内容を確認してください。' });
+  menuItems[index] = item;
+  res.json(item);
+});
+
+app.delete("/api/menu/:number", (req, res) => {
+  const index = menuItems.findIndex(entry => entry.number === req.params.number);
+  if (index < 0) return res.status(404).json({ error: '商品が見つかりません。' });
+  menuItems.splice(index, 1);
+  res.status(204).end();
+});
+
+app.use("/api", (error, req, res, next) => {
+  if (error.status === 400) return res.status(400).json({ error: 'JSONの形式を確認してください。' });
+  next(error);
 });
 
 app.get("/hello1", (req, res) => {
