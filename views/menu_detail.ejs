@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= item.name %>の商品詳細</title>
+</head>
+<body>
+    <h1><%= item.name %>の商品詳細</h1>
+    <dl>
+        <dt>商品番号</dt>
+        <dd><%= item.number %></dd>
+        <dt>商品名</dt>
+        <dd><%= item.name %></dd>
+        <dt>カテゴリ</dt>
+        <dd><%= item.category %></dd>
+        <dt>税込価格（円）</dt>
+        <dd><%= item.price %></dd>
+    </dl>
+    <p><a href="/menu">商品一覧に戻る</a></p>
+</body>
+</html>

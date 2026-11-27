@@ -1,8 +1,144 @@
+"use strict";
+
 const express = require("express");
 const app = express();
 
 app.set('view engine', 'ejs');
 app.use("/public", express.static(__dirname + "/public"));
+app.use(express.urlencoded({ extended: false }));
+
+// 第8回：駅データの一覧表示と追加
+const station = [
+  { id: 1, code: 'JE01', name: '東京駅' },
+  { id: 2, code: 'JE07', name: '舞浜駅' },
+  { id: 3, code: 'JE12', name: '新習志野駅' },
+  { id: 4, code: 'JE13', name: '幕張豊砂駅' },
+  { id: 5, code: 'JE14', name: '海浜幕張駅' },
+  { id: 6, code: 'JE05', name: '新浦安駅' }
+];
+
+app.get("/keiyo", (req, res) => {
+  res.render('db1', { data: station });
+});
+
+app.get("/keiyo/table", (req, res) => {
+  res.render('db2', { data: station });
+});
+
+app.get("/keiyo_add", (req, res) => {
+  const id = Number(req.query.id);
+  const { code, name, next } = req.query;
+  if (!Number.isSafeInteger(id) || id < 1 ||
+      typeof code !== 'string' || !code.trim() ||
+      typeof name !== 'string' || !name.trim()) {
+    return res.status(400).send('ID、駅コード、駅名を確認してください。');
+  }
+  if (station.some(row => row.id === id)) {
+    return res.status(409).send('このIDはすでに使われています。');
+  }
+
+  station.push({ id, code: code.trim(), name: name.trim() });
+  if (next === 'form') {
+    return res.redirect('/public/keiyo_add.html');
+  }
+  res.redirect('/keiyo');
+});
+
+// 第9回：駅データの詳細表示と追加
+const station2 = [
+  { id: 1, code: 'JE01', name: '東京駅', change: '総武本線，中央線，etc', passengers: 403831, distance: 0 },
+  { id: 2, code: 'JE02', name: '八丁堀駅', change: '日比谷線', passengers: 31071, distance: 1.2 },
+  { id: 3, code: 'JE05', name: '新木場駅', change: '有楽町線，りんかい線', passengers: 67206, distance: 7.4 },
+  { id: 4, code: 'JE07', name: '舞浜駅', change: '舞浜リゾートライン', passengers: 76156, distance: 12.7 },
+  { id: 5, code: 'JE12', name: '新習志野駅', change: '', passengers: 11655, distance: 28.3 },
+  { id: 6, code: 'JE17', name: '千葉みなと駅', change: '千葉都市モノレール', passengers: 16602, distance: 39.0 },
+  { id: 7, code: 'JE18', name: '蘇我駅', change: '内房線，外房線', passengers: 31328, distance: 43.0 }
+];
+
+app.get("/keiyo2", (req, res) => {
+  res.render('keiyo2', { data: station2 });
+});
+
+app.get("/keiyo2/:number", (req, res) => {
+  const number = Number(req.params.number);
+  if (!/^\d+$/.test(req.params.number) || !Number.isSafeInteger(number) || number >= station2.length) {
+    return res.status(404).send('駅が見つかりません。');
+  }
+  res.render('keiyo2_detail', { data: station2[number] });
+});
+
+app.get("/keiyo2_add", (req, res) => {
+  const id = Number(req.query.id);
+  const { code, name, change = '', passengers, distance } = req.query;
+  const passengerCount = Number(passengers);
+  const distanceKm = Number(distance);
+  if (!Number.isSafeInteger(id) || id < 1 ||
+      typeof code !== 'string' || !code.trim() ||
+      typeof name !== 'string' || !name.trim() ||
+      typeof change !== 'string' ||
+      typeof passengers !== 'string' || !passengers.trim() ||
+      !Number.isSafeInteger(passengerCount) || passengerCount < 0 ||
+      typeof distance !== 'string' || !distance.trim() ||
+      !Number.isFinite(distanceKm) || distanceKm < 0) {
+    return res.status(400).send('駅の入力内容を確認してください。');
+  }
+  if (station2.some(row => row.id === id)) {
+    return res.status(409).send('このIDはすでに使われています。');
+  }
+
+  station2.push({
+    id,
+    code: code.trim(),
+    name: name.trim(),
+    change: change.trim(),
+    passengers: passengerCount,
+    distance: distanceKm
+  });
+  res.redirect('/keiyo2');
+});
+
+// 第8・9回：サイゼリヤのメニュー管理
+const menuItems = [];
+
+app.get("/menu", (req, res) => {
+  res.render('menu', { items: menuItems });
+});
+
+app.get("/menu/add", (req, res) => {
+  res.render('menu_add', { item: {}, error: '' });
+});
+
+app.post("/menu/add", (req, res) => {
+  const item = {
+    number: typeof req.body.number === 'string' ? req.body.number.trim() : '',
+    name: typeof req.body.name === 'string' ? req.body.name.trim() : '',
+    category: typeof req.body.category === 'string' ? req.body.category.trim() : '',
+    price: typeof req.body.price === 'string' ? req.body.price.trim() : ''
+  };
+  const price = Number(item.price);
+  if (!/^\d+$/.test(item.number) || !item.name || !item.category ||
+      !/^\d+$/.test(item.price) || !Number.isSafeInteger(price)) {
+    return res.status(400).render('menu_add', {
+      item, error: '商品番号・商品名・カテゴリを入力し、税込価格には0以上の整数を入力してください。'
+    });
+  }
+  if (menuItems.some(entry => entry.number === item.number)) {
+    return res.status(409).render('menu_add', {
+      item, error: 'この商品番号はすでに登録されています。'
+    });
+  }
+
+  menuItems.push({ ...item, price });
+  res.redirect(303, '/menu');
+});
+
+app.get("/menu/:number", (req, res) => {
+  const item = menuItems.find(entry => entry.number === req.params.number);
+  if (!item) {
+    return res.status(404).send('指定の商品番号は登録されていません。');
+  }
+  res.render('menu_detail', { item });
+});
 
 app.get("/hello1", (req, res) => {
   const message1 = "Hello world";
@@ -61,6 +197,34 @@ app.get("/janken", (req, res) => {
     total: total
   }
   res.render( 'janken', display );
+});
+
+app.get("/janken2", (req, res) => {
+  const hand = req.query.hand;
+  let win = Number(req.query.win);
+  const total = Number(req.query.total);
+  const hands = ['グー', 'チョキ', 'パー'];
+
+  if (!hands.includes(hand) || !Number.isSafeInteger(win) ||
+      !Number.isSafeInteger(total) || win < 0 || total < win ||
+      total === Number.MAX_SAFE_INTEGER) {
+    return res.status(400).send('じゃんけんの入力が正しくありません。');
+  }
+
+  const cpu = hands[Math.floor(Math.random() * hands.length)];
+  let judgement;
+  if (hand === cpu) {
+    judgement = 'あいこ';
+  } else if ((hand === 'グー' && cpu === 'チョキ') ||
+             (hand === 'チョキ' && cpu === 'パー') ||
+             (hand === 'パー' && cpu === 'グー')) {
+    judgement = '勝ち';
+    win += 1;
+  } else {
+    judgement = '負け';
+  }
+
+  res.render('janken2', { your: hand, cpu, judgement, win, total: total + 1 });
 });
 
 app.listen(8080, () => console.log("Example app listening on port 8080!"));
