@@ -37,3 +37,22 @@ button {
     cursor: pointer;
 }
 [role="alert"] { color: #94231b; font-weight: bold; }
+fieldset {
+    min-width: 0;
+    max-width: 26rem;
+    margin: 1.5rem 0 0;
+    border: 1px solid #c9d4df;
+    border-radius: 0.25rem;
+}
+legend { padding: 0 0.5rem; font-weight: bold; }
+fieldset:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+fieldset p { margin: 0; }
+@media (max-width: 360px) {
+    fieldset:not([hidden]) { grid-template-columns: 1fr; }
+}
