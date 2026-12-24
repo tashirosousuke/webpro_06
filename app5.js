@@ -546,6 +546,37 @@ app.delete("/api/timetable/:id", (req, res) => {
   res.status(204).end();
 });
 
+// 野球選手成績管理のREST API。フォームと同じ関数で入力を検査する
+app.get("/api/players", (req, res) => {
+  res.json(players);
+});
+
+app.get("/api/players/:id", (req, res) => {
+  const player = findPlayer(req.params.id);
+  if (!player) return res.status(404).json({ error: '選手の成績が見つかりません。' });
+  res.json(player);
+});
+
+app.post("/api/players", (req, res) => {
+  const { data, error } = playerInput(req.body);
+  if (error) return res.status(400).json({ error });
+  const player = addPlayer(data);
+  res.location('/api/players/' + player.id).status(201).json(player);
+});
+
+app.put("/api/players/:id", (req, res) => {
+  const player = findPlayer(req.params.id);
+  if (!player) return res.status(404).json({ error: '選手の成績が見つかりません。' });
+  const { data, error } = playerInput(req.body);
+  if (error) return res.status(400).json({ error });
+  res.json(updatePlayer(player, data));
+});
+
+app.delete("/api/players/:id", (req, res) => {
+  if (!deletePlayer(req.params.id)) return res.status(404).json({ error: '選手の成績が見つかりません。' });
+  res.status(204).end();
+});
+
 app.use("/api", (error, req, res, next) => {
   if (error.status === 400) return res.status(400).json({ error: 'JSONの形式を確認してください。' });
   next(error);
