@@ -396,7 +396,7 @@ function playerInput(body = {}) {
     if (data.homeRuns > data.hits || data.hits > data.atBats) {
       return { error: '本塁打数は安打数以下、安打数は打数以下にしてください。' };
     }
-    // 打率は打数や安打数から求めず、入力された値を保存する
+    // 入力した打率を数値として保存する
     data.battingAverage = statNumber(body.battingAverage);
     if (!Number.isFinite(data.battingAverage) || data.battingAverage < 0 || data.battingAverage > 1) {
       return { error: '打率には0以上1以下の数値を入力してください。' };
