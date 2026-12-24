@@ -451,6 +451,24 @@ app.post("/players/update/:id", (req, res) => {
   res.redirect(303, '/players');
 });
 
+function deletePlayer(id) {
+  const index = players.findIndex(player => String(player.id) === id);
+  if (index < 0) return false;
+  players.splice(index, 1);
+  return true;
+}
+
+app.get("/players/delete/:id", (req, res) => {
+  const player = findPlayer(req.params.id);
+  if (!player) return res.status(404).send('選手の成績が見つかりません。');
+  res.render('players_delete', { player });
+});
+
+app.post("/players/delete/:id", (req, res) => {
+  if (!deletePlayer(req.params.id)) return res.status(404).send('選手の成績が見つかりません。');
+  res.redirect(303, '/players');
+});
+
 app.get("/players/:id", (req, res) => {
   const player = findPlayer(req.params.id);
   if (!player) return res.status(404).send('選手の成績が見つかりません。');

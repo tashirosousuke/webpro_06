@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>成績の削除確認</title>
+    <link rel="stylesheet" href="/public/timetable.css">
+</head>
+<body>
+    <h1>成績の削除確認</h1>
+    <p><%= player.team %>の「<%= player.name %>」の<%= player.role === 'pitcher' ? '投手' : '打者' %>成績を削除しますか？</p>
+    <form action="/players/delete/<%= player.id %>" method="post">
+        <button type="submit">削除する</button>
+    </form>
+    <p><a href="/players/<%= player.id %>">詳細に戻る</a></p>
+</body>
+</html>
