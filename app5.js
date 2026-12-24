@@ -288,17 +288,37 @@ function addLesson(data) {
 const lessonError = '曜日を選び、時限に1以上の整数を入力してください。科目名・教室・担当教員は必須です。';
 
 app.get("/timetable/create", (req, res) => {
-  res.render('timetable_form', { weekdays, lesson: {}, error: '' });
+  res.render('timetable_form', { weekdays, lesson: {}, editing: false, error: '' });
 });
 
 app.post("/timetable", (req, res) => {
   const data = lessonInput(req.body);
   if (!data) {
     return res.status(400).render('timetable_form', {
-      weekdays, lesson: req.body || {}, error: lessonError
+      weekdays, lesson: req.body || {}, editing: false, error: lessonError
     });
   }
   addLesson(data);
+  res.redirect(303, '/timetable');
+});
+
+app.get("/timetable/edit/:id", (req, res) => {
+  const lesson = findLesson(req.params.id);
+  if (!lesson) return res.status(404).send('授業が見つかりません。');
+  res.render('timetable_form', { weekdays, lesson, editing: true, error: '' });
+});
+
+app.post("/timetable/update/:id", (req, res) => {
+  const lesson = findLesson(req.params.id);
+  if (!lesson) return res.status(404).send('授業が見つかりません。');
+  const data = lessonInput(req.body);
+  if (!data) {
+    return res.status(400).render('timetable_form', {
+      weekdays, lesson: { ...req.body, id: lesson.id }, editing: true, error: lessonError
+    });
+  }
+  // dataには入力を確認した5項目だけが入るので、idは変わらない
+  Object.assign(lesson, data);
   res.redirect(303, '/timetable');
 });
 

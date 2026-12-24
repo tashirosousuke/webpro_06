@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>授業を登録</title>
+    <title><%= editing ? '授業を編集' : '授業を登録' %></title>
     <link rel="stylesheet" href="/public/timetable.css">
 </head>
 <body>
-    <h1>授業を登録</h1>
+    <h1><%= editing ? '授業を編集' : '授業を登録' %></h1>
     <% if (error) { %><p role="alert"><%= error %></p><% } %>
-    <form action="/timetable" method="post">
+    <form action="<%= editing ? '/timetable/update/' + lesson.id : '/timetable' %>" method="post">
         <p>
             <label for="day">曜日</label>
             <select name="day" id="day" required>
@@ -35,7 +35,7 @@
             <label for="teacher">担当教員</label>
             <input name="teacher" id="teacher" value="<%= lesson.teacher ?? '' %>" required>
         </p>
-        <button type="submit">登録</button>
+        <button type="submit"><%= editing ? '保存' : '登録' %></button>
     </form>
     <p><a href="/timetable">時間割一覧に戻る</a></p>
 </body>
