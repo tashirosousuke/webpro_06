@@ -241,6 +241,21 @@ app.get("/menu/:number", (req, res) => {
   res.render('menu_detail', { item });
 });
 
+// 時間割管理：1コマを配列の1件として保存する
+const timetable = [];
+const weekdays = ['月', '火', '水', '木', '金', '土', '日'];
+
+function timetableList() {
+  // 配列の並びを変えず、表示用のコピーを曜日・時限順に並べる
+  return timetable.slice().sort((a, b) =>
+    weekdays.indexOf(a.day) - weekdays.indexOf(b.day) || a.period - b.period
+  );
+}
+
+app.get("/timetable", (req, res) => {
+  res.render('timetable', { lessons: timetableList() });
+});
+
 // レポートシステムのREST API
 app.use("/api", express.json());
 

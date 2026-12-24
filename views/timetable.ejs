@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>時間割管理</title>
+    <link rel="stylesheet" href="/public/timetable.css">
+</head>
+<body>
+    <h1>時間割管理</h1>
+    <% if (lessons.length === 0) { %>
+        <p>登録済みの授業はありません。</p>
+    <% } else { %>
+        <table>
+            <thead>
+                <tr><th scope="col">曜日</th><th scope="col">時限</th><th scope="col">科目名</th><th scope="col">教室</th></tr>
+            </thead>
+            <tbody>
+                <% for (const lesson of lessons) { %>
+                    <tr>
+                        <td><%= lesson.day %></td>
+                        <td><%= lesson.period %>限</td>
+                        <td><%= lesson.subject %></td>
+                        <td><%= lesson.room %></td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    <% } %>
+</body>
+</html>

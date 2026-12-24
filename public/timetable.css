@@ -1,0 +1,19 @@
+body {
+    max-width: 48rem;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    font-family: sans-serif;
+    line-height: 1.6;
+    color: #203449;
+    overflow-wrap: anywhere;
+}
+h1 { font-size: 1.5rem; }
+a { color: #095a97; }
+table { width: 100%; border-collapse: collapse; }
+th, td {
+    text-align: left;
+    padding: 0.6rem 0.4rem;
+    border-bottom: 1px solid #c9d4df;
+}
+th { background: #edf4f9; }
+th:nth-child(-n+2), td:nth-child(-n+2) { white-space: nowrap; }
