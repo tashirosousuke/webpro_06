@@ -243,6 +243,7 @@ app.get("/menu/:number", (req, res) => {
 
 // 時間割管理：1コマを配列の1件として保存する
 const timetable = [];
+let nextLessonId = 1;
 const weekdays = ['月', '火', '水', '木', '金', '土', '日'];
 
 function timetableList() {
@@ -260,6 +261,46 @@ app.get("/timetable", (req, res) => {
 function findLesson(id) {
   return timetable.find(lesson => String(lesson.id) === id);
 }
+
+// フォームの時限は文字列で届くため、検査してから数値に直す
+function lessonInput(body = {}) {
+  const { day, period, subject, room, teacher } = body;
+  if (!weekdays.includes(day)) return null;
+  if (typeof period !== 'number' &&
+      !(typeof period === 'string' && /^\d+$/.test(period))) return null;
+  if (!Number.isSafeInteger(Number(period)) || Number(period) < 1) return null;
+  if (![subject, room, teacher].every(value => typeof value === 'string' && value.trim())) {
+    return null;
+  }
+  return {
+    day, period: Number(period), subject: subject.trim(),
+    room: room.trim(), teacher: teacher.trim()
+  };
+}
+
+function addLesson(data) {
+  const lesson = { id: nextLessonId, ...data };
+  nextLessonId += 1;
+  timetable.push(lesson);
+  return lesson;
+}
+
+const lessonError = '曜日を選び、時限に1以上の整数を入力してください。科目名・教室・担当教員は必須です。';
+
+app.get("/timetable/create", (req, res) => {
+  res.render('timetable_form', { weekdays, lesson: {}, error: '' });
+});
+
+app.post("/timetable", (req, res) => {
+  const data = lessonInput(req.body);
+  if (!data) {
+    return res.status(400).render('timetable_form', {
+      weekdays, lesson: req.body || {}, error: lessonError
+    });
+  }
+  addLesson(data);
+  res.redirect(303, '/timetable');
+});
 
 app.get("/timetable/:id", (req, res) => {
   const lesson = findLesson(req.params.id);

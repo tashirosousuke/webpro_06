@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>授業を登録</title>
+    <link rel="stylesheet" href="/public/timetable.css">
+</head>
+<body>
+    <h1>授業を登録</h1>
+    <% if (error) { %><p role="alert"><%= error %></p><% } %>
+    <form action="/timetable" method="post">
+        <p>
+            <label for="day">曜日</label>
+            <select name="day" id="day" required>
+                <option value="">選択してください</option>
+                <% for (const day of weekdays) { %>
+                    <option value="<%= day %>" <%= lesson.day === day ? 'selected' : '' %>><%= day %>曜日</option>
+                <% } %>
+            </select>
+        </p>
+        <p>
+            <label for="period">時限</label>
+            <input type="number" name="period" id="period" min="1" step="1" value="<%= lesson.period ?? '' %>" required>
+        </p>
+        <p>
+            <label for="subject">科目名</label>
+            <input name="subject" id="subject" value="<%= lesson.subject ?? '' %>" required>
+        </p>
+        <p>
+            <label for="room">教室</label>
+            <input name="room" id="room" value="<%= lesson.room ?? '' %>" required>
+        </p>
+        <p>
+            <label for="teacher">担当教員</label>
+            <input name="teacher" id="teacher" value="<%= lesson.teacher ?? '' %>" required>
+        </p>
+        <button type="submit">登録</button>
+    </form>
+    <p><a href="/timetable">時間割一覧に戻る</a></p>
+</body>
+</html>

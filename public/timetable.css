@@ -19,3 +19,19 @@ th { background: #edf4f9; }
 th:nth-child(-n+2), td:nth-child(-n+2) { white-space: nowrap; }
 dt { font-weight: bold; }
 dd { margin: 0 0 1rem; }
+label { display: block; font-weight: bold; }
+input, select, button {
+    font: inherit;
+    box-sizing: border-box;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #75899a;
+    border-radius: 0.25rem;
+}
+input, select { width: min(100%, 26rem); }
+button {
+    padding-inline: 1.5rem;
+    background: #14557f;
+    color: white;
+    cursor: pointer;
+}
+[role="alert"] { color: #94231b; font-weight: bold; }
