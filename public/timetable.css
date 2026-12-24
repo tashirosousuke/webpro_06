@@ -17,6 +17,8 @@ th, td {
 }
 th { background: #edf4f9; }
 th:nth-child(-n+2), td:nth-child(-n+2) { white-space: nowrap; }
+.players th, .players td { white-space: normal; }
+.players th:last-child, .players td:last-child { white-space: nowrap; }
 dt { font-weight: bold; }
 dd { margin: 0 0 1rem; }
 label { display: block; font-weight: bold; }

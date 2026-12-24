@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= player.name %>の成績</title>
+    <link rel="stylesheet" href="/public/timetable.css">
+</head>
+<body>
+    <h1><%= player.name %></h1>
+    <p><%= player.team %> ／ <%= player.role === 'pitcher' ? '投手' : '打者' %></p>
+    <dl>
+        <% if (player.role === 'pitcher') { %>
+            <dt>登板数</dt><dd><%= player.games %></dd>
+            <dt>勝利数</dt><dd><%= player.wins %></dd>
+            <dt>敗戦数</dt><dd><%= player.losses %></dd>
+            <dt>防御率</dt><dd><%= player.era %></dd>
+        <% } else { %>
+            <dt>打数</dt><dd><%= player.atBats %></dd>
+            <dt>安打数</dt><dd><%= player.hits %></dd>
+            <dt>本塁打数</dt><dd><%= player.homeRuns %></dd>
+            <dt>打点</dt><dd><%= player.rbi %></dd>
+            <dt>打率</dt><dd><%= player.battingAverage.toFixed(3) %></dd>
+        <% } %>
+    </dl>
+    <p><a href="/players">選手一覧に戻る</a></p>
+</body>
+</html>

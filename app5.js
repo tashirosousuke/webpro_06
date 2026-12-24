@@ -346,6 +346,23 @@ app.get("/timetable/:id", (req, res) => {
   res.render('timetable_detail', { lesson });
 });
 
+// 野球選手成績管理：投手と打者の成績は別々の1件として扱う
+const players = [];
+
+function findPlayer(id) {
+  return players.find(player => String(player.id) === id);
+}
+
+app.get("/players", (req, res) => {
+  res.render('players', { players });
+});
+
+app.get("/players/:id", (req, res) => {
+  const player = findPlayer(req.params.id);
+  if (!player) return res.status(404).send('選手の成績が見つかりません。');
+  res.render('players_detail', { player });
+});
+
 // レポートシステムのREST API
 app.use("/api", express.json());
 
