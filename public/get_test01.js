@@ -1,3 +1,5 @@
+"use strict";
+
 const getbutton = document.querySelector('#get_button');
 const display = document.querySelector('#answer');
 getbutton.addEventListener('click', () => {
