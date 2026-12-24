@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>選手を登録</title>
+    <title><%= editing ? '成績を編集' : '選手を登録' %></title>
     <link rel="stylesheet" href="/public/timetable.css">
     <script src="/public/players.js" defer></script>
 </head>
 <body>
-    <h1>選手を登録</h1>
+    <h1><%= editing ? '成績を編集' : '選手を登録' %></h1>
     <% if (error) { %><p role="alert"><%= error %></p><% } %>
-    <form method="post" action="/players">
+    <form method="post" action="<%= editing ? '/players/update/' + player.id : '/players' %>">
         <p>
             <label for="name">選手名</label>
             <input id="name" name="name" value="<%= player.name ?? '' %>" required>
@@ -69,7 +69,7 @@
                        placeholder="例 0.300" value="<%= player.battingAverage ?? '' %>" required>
             </p>
         </fieldset>
-        <p><button type="submit">登録</button></p>
+        <p><button type="submit"><%= editing ? '保存' : '登録' %></button></p>
     </form>
     <p><a href="/players">選手一覧に戻る</a></p>
 </body>

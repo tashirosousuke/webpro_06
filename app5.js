@@ -413,15 +413,41 @@ function addPlayer(data) {
 }
 
 app.get("/players/create", (req, res) => {
-  res.render('players_form', { player: {}, error: '' });
+  res.render('players_form', { player: {}, editing: false, error: '' });
 });
 
 app.post("/players", (req, res) => {
   const { data, error } = playerInput(req.body);
   if (error) {
-    return res.status(400).render('players_form', { player: req.body || {}, error });
+    return res.status(400).render('players_form', { player: req.body || {}, editing: false, error });
   }
   addPlayer(data);
+  res.redirect(303, '/players');
+});
+
+function updatePlayer(player, data) {
+  // 投手・打者を切り替えても元の区分の成績が残らないよう、1件ごと置き換える
+  const updated = { id: player.id, ...data };
+  players[players.indexOf(player)] = updated;
+  return updated;
+}
+
+app.get("/players/edit/:id", (req, res) => {
+  const player = findPlayer(req.params.id);
+  if (!player) return res.status(404).send('選手の成績が見つかりません。');
+  res.render('players_form', { player, editing: true, error: '' });
+});
+
+app.post("/players/update/:id", (req, res) => {
+  const player = findPlayer(req.params.id);
+  if (!player) return res.status(404).send('選手の成績が見つかりません。');
+  const { data, error } = playerInput(req.body);
+  if (error) {
+    return res.status(400).render('players_form', {
+      player: { ...req.body, id: player.id }, editing: true, error
+    });
+  }
+  updatePlayer(player, data);
   res.redirect(303, '/players');
 });
 
