@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= lesson.subject %>の授業詳細</title>
+    <link rel="stylesheet" href="/public/timetable.css">
+</head>
+<body>
+    <h1><%= lesson.subject %></h1>
+    <dl>
+        <dt>曜日・時限</dt>
+        <dd><%= lesson.day %>曜日 <%= lesson.period %>限</dd>
+        <dt>教室</dt>
+        <dd><%= lesson.room %></dd>
+        <dt>担当教員</dt>
+        <dd><%= lesson.teacher %></dd>
+    </dl>
+    <p><a href="/timetable">時間割一覧に戻る</a></p>
+</body>
+</html>

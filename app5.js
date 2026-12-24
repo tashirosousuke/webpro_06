@@ -256,6 +256,17 @@ app.get("/timetable", (req, res) => {
   res.render('timetable', { lessons: timetableList() });
 });
 
+// URLのIDは文字列なので、保存した番号を文字列にして比較する
+function findLesson(id) {
+  return timetable.find(lesson => String(lesson.id) === id);
+}
+
+app.get("/timetable/:id", (req, res) => {
+  const lesson = findLesson(req.params.id);
+  if (!lesson) return res.status(404).send('授業が見つかりません。');
+  res.render('timetable_detail', { lesson });
+});
+
 // レポートシステムのREST API
 app.use("/api", express.json());
 

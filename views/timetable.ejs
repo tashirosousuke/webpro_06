@@ -20,7 +20,7 @@
                     <tr>
                         <td><%= lesson.day %></td>
                         <td><%= lesson.period %>限</td>
-                        <td><%= lesson.subject %></td>
+                        <td><a href="/timetable/<%= lesson.id %>"><%= lesson.subject %></a></td>
                         <td><%= lesson.room %></td>
                     </tr>
                 <% } %>

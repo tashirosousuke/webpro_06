@@ -17,3 +17,5 @@ th, td {
 }
 th { background: #edf4f9; }
 th:nth-child(-n+2), td:nth-child(-n+2) { white-space: nowrap; }
+dt { font-weight: bold; }
+dd { margin: 0 0 1rem; }
