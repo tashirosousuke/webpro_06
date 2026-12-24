@@ -322,6 +322,24 @@ app.post("/timetable/update/:id", (req, res) => {
   res.redirect(303, '/timetable');
 });
 
+function deleteLesson(id) {
+  const index = timetable.findIndex(lesson => String(lesson.id) === id);
+  if (index < 0) return false;
+  timetable.splice(index, 1);
+  return true;
+}
+
+app.get("/timetable/delete/:id", (req, res) => {
+  const lesson = findLesson(req.params.id);
+  if (!lesson) return res.status(404).send('授業が見つかりません。');
+  res.render('timetable_delete', { lesson });
+});
+
+app.post("/timetable/delete/:id", (req, res) => {
+  if (!deleteLesson(req.params.id)) return res.status(404).send('授業が見つかりません。');
+  res.redirect(303, '/timetable');
+});
+
 app.get("/timetable/:id", (req, res) => {
   const lesson = findLesson(req.params.id);
   if (!lesson) return res.status(404).send('授業が見つかりません。');

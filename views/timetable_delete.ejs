@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>授業の削除確認</title>
+    <link rel="stylesheet" href="/public/timetable.css">
+</head>
+<body>
+    <h1>授業の削除確認</h1>
+    <p><%= lesson.day %>曜日<%= lesson.period %>限の「<%= lesson.subject %>」を削除しますか？</p>
+    <p>教室：<%= lesson.room %>　担当教員：<%= lesson.teacher %></p>
+    <form action="/timetable/delete/<%= lesson.id %>" method="post">
+        <button type="submit">削除する</button>
+    </form>
+    <p><a href="/timetable/<%= lesson.id %>">詳細に戻る</a></p>
+</body>
+</html>
