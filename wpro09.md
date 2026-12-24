@@ -98,5 +98,3 @@ stateDiagram-v2
 ### ソースコード
 
 GitHub URL　[https://github.com/tashirosousuke/webpro_06](https://github.com/tashirosousuke/webpro_06)
-
-授業外の技術を使った場合は，技術の概要と採用理由を記入する．
