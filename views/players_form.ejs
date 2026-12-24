@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>選手を登録</title>
+    <link rel="stylesheet" href="/public/timetable.css">
+    <script src="/public/players.js" defer></script>
+</head>
+<body>
+    <h1>選手を登録</h1>
+    <% if (error) { %><p role="alert"><%= error %></p><% } %>
+    <form method="post" action="/players">
+        <p>
+            <label for="name">選手名</label>
+            <input id="name" name="name" value="<%= player.name ?? '' %>" required>
+        </p>
+        <p>
+            <label for="team">球団</label>
+            <input id="team" name="team" value="<%= player.team ?? '' %>" required>
+        </p>
+        <p>
+            <label for="role">区分</label>
+            <select id="role" name="role" required>
+                <option value="pitcher">投手</option>
+                <option value="batter" <%= player.role === 'batter' ? 'selected' : '' %>>打者</option>
+            </select>
+        </p>
+        <fieldset id="pitcher" <%= player.role === 'batter' ? 'hidden disabled' : '' %>>
+            <legend>投手成績</legend>
+            <p>
+                <label for="games">登板数</label>
+                <input type="number" id="games" name="games" min="0" value="<%= player.games ?? '' %>" required>
+            </p>
+            <p>
+                <label for="wins">勝利数</label>
+                <input type="number" id="wins" name="wins" min="0" value="<%= player.wins ?? '' %>" required>
+            </p>
+            <p>
+                <label for="losses">敗戦数</label>
+                <input type="number" id="losses" name="losses" min="0" value="<%= player.losses ?? '' %>" required>
+            </p>
+            <p>
+                <label for="era">防御率</label>
+                <input type="number" id="era" name="era" min="0" step="any" value="<%= player.era ?? '' %>" required>
+            </p>
+        </fieldset>
+        <fieldset id="batter" <%= player.role !== 'batter' ? 'hidden disabled' : '' %>>
+            <legend>打者成績</legend>
+            <p>
+                <label for="atBats">打数</label>
+                <input type="number" id="atBats" name="atBats" min="0" value="<%= player.atBats ?? '' %>" required>
+            </p>
+            <p>
+                <label for="hits">安打数</label>
+                <input type="number" id="hits" name="hits" min="0" value="<%= player.hits ?? '' %>" required>
+            </p>
+            <p>
+                <label for="homeRuns">本塁打数</label>
+                <input type="number" id="homeRuns" name="homeRuns" min="0" value="<%= player.homeRuns ?? '' %>" required>
+            </p>
+            <p>
+                <label for="rbi">打点</label>
+                <input type="number" id="rbi" name="rbi" min="0" value="<%= player.rbi ?? '' %>" required>
+            </p>
+            <p>
+                <label for="battingAverage">打率（0〜1）</label>
+                <input type="number" id="battingAverage" name="battingAverage" min="0" max="1" step="any"
+                       placeholder="例 0.300" value="<%= player.battingAverage ?? '' %>" required>
+            </p>
+        </fieldset>
+        <p><button type="submit">登録</button></p>
+    </form>
+    <p><a href="/players">選手一覧に戻る</a></p>
+</body>
+</html>

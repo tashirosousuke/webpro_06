@@ -348,6 +348,7 @@ app.get("/timetable/:id", (req, res) => {
 
 // 野球選手成績管理：投手と打者の成績は別々の1件として扱う
 const players = [];
+let nextPlayerId = 1;
 
 function findPlayer(id) {
   return players.find(player => String(player.id) === id);
@@ -355,6 +356,73 @@ function findPlayer(id) {
 
 app.get("/players", (req, res) => {
   res.render('players', { players });
+});
+
+// 空欄や真偽値を数値の0や1と取り違えないようにする
+function statNumber(value) {
+  if (typeof value === 'number') return value;
+  if (typeof value !== 'string' || !/^(?:\d+\.?\d*|\.\d+)$/.test(value.trim())) return NaN;
+  return Number(value);
+}
+
+function playerInput(body = {}) {
+  const { name, team, role } = body;
+  if (typeof name !== 'string' || !name.trim() || typeof team !== 'string' || !team.trim()) {
+    return { error: '選手名と球団を入力してください。' };
+  }
+  if (role !== 'pitcher' && role !== 'batter') {
+    return { error: '区分は投手か打者を選んでください。' };
+  }
+
+  const data = { name: name.trim(), team: team.trim(), role };
+  const counts = role === 'pitcher' ? ['games', 'wins', 'losses'] : ['atBats', 'hits', 'homeRuns', 'rbi'];
+  for (const key of counts) {
+    const value = statNumber(body[key]);
+    if (!Number.isSafeInteger(value) || value < 0) {
+      return { error: '回数や打点には0以上の整数を入力してください。' };
+    }
+    data[key] = value;
+  }
+
+  if (role === 'pitcher') {
+    if (data.wins + data.losses > data.games) {
+      return { error: '勝利数と敗戦数の合計が登板数を超えています。' };
+    }
+    data.era = statNumber(body.era);
+    if (!Number.isFinite(data.era) || data.era < 0) {
+      return { error: '防御率には0以上の数値を入力してください。' };
+    }
+  } else {
+    if (data.homeRuns > data.hits || data.hits > data.atBats) {
+      return { error: '本塁打数は安打数以下、安打数は打数以下にしてください。' };
+    }
+    // 打率は打数や安打数から求めず、入力された値を保存する
+    data.battingAverage = statNumber(body.battingAverage);
+    if (!Number.isFinite(data.battingAverage) || data.battingAverage < 0 || data.battingAverage > 1) {
+      return { error: '打率には0以上1以下の数値を入力してください。' };
+    }
+  }
+  return { data };
+}
+
+function addPlayer(data) {
+  const player = { id: nextPlayerId, ...data };
+  nextPlayerId += 1;
+  players.push(player);
+  return player;
+}
+
+app.get("/players/create", (req, res) => {
+  res.render('players_form', { player: {}, error: '' });
+});
+
+app.post("/players", (req, res) => {
+  const { data, error } = playerInput(req.body);
+  if (error) {
+    return res.status(400).render('players_form', { player: req.body || {}, error });
+  }
+  addPlayer(data);
+  res.redirect(303, '/players');
 });
 
 app.get("/players/:id", (req, res) => {
