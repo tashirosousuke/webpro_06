@@ -385,6 +385,38 @@ app.delete("/api/menu/:number", (req, res) => {
   res.status(204).end();
 });
 
+// 時間割のREST API。画面と同じ配列・入力チェックを使う
+app.get("/api/timetable", (req, res) => {
+  res.json(timetableList());
+});
+
+app.get("/api/timetable/:id", (req, res) => {
+  const lesson = findLesson(req.params.id);
+  if (!lesson) return res.status(404).json({ error: '授業が見つかりません。' });
+  res.json(lesson);
+});
+
+app.post("/api/timetable", (req, res) => {
+  const data = lessonInput(req.body);
+  if (!data) return res.status(400).json({ error: lessonError });
+  const lesson = addLesson(data);
+  res.location('/api/timetable/' + lesson.id).status(201).json(lesson);
+});
+
+app.put("/api/timetable/:id", (req, res) => {
+  const lesson = findLesson(req.params.id);
+  if (!lesson) return res.status(404).json({ error: '授業が見つかりません。' });
+  const data = lessonInput(req.body);
+  if (!data) return res.status(400).json({ error: lessonError });
+  Object.assign(lesson, data);
+  res.json(lesson);
+});
+
+app.delete("/api/timetable/:id", (req, res) => {
+  if (!deleteLesson(req.params.id)) return res.status(404).json({ error: '授業が見つかりません。' });
+  res.status(204).end();
+});
+
 app.use("/api", (error, req, res, next) => {
   if (error.status === 400) return res.status(400).json({ error: 'JSONの形式を確認してください。' });
   next(error);
